@@ -237,7 +237,7 @@ func (cs *checkoutService) PlaceOrder(ctx context.Context, req *pb.PlaceOrderReq
 
 	prep, err := cs.prepareOrderItemsAndShippingQuoteFromCart(ctx, req.UserId, req.UserCurrency, req.Address)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
 	}
 
 	total := pb.Money{CurrencyCode: req.UserCurrency,
@@ -275,6 +275,7 @@ func (cs *checkoutService) PlaceOrder(ctx context.Context, req *pb.PlaceOrderReq
 	} else {
 		log.Infof("order confirmation email sent to %q", req.Email)
 	}
+	log.Infof("Order placed successfully. OrderID: %s, Total Cost: %d.%09d %s, Items count: %d", orderResult.OrderId, total.Units, total.Nanos, total.CurrencyCode, len(prep.orderItems))
 	resp := &pb.PlaceOrderResponse{Order: orderResult}
 	return resp, nil
 }
